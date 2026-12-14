@@ -20,6 +20,17 @@ jobs:
       github.event.workflow_run.conclusion == 'success'
     runs-on: [self-hosted, linux]
     steps:
+      - name: Garantir unzip disponível (self-hosted)
+        run: |
+          if ! command -v unzip >/dev/null 2>&1; then
+            echo "unzip não encontrado, instalando..."
+            if command -v sudo >/dev/null 2>&1; then
+              sudo apt-get update -y && sudo apt-get install -y unzip
+            else
+              apt-get update -y && apt-get install -y unzip
+            fi
+          fi
+
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
