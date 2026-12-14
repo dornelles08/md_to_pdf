@@ -1,0 +1,9 @@
+# Desenvolvimento: monta o src e reinicia ao salvar.
+# Uso: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+services:
+  md-to-pdf:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./src:/app/src
+    command: ["bun", "--watch", "src/server.ts"]

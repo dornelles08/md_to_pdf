@@ -1,27 +1,36 @@
-import express from "express";
-import multer from "multer";
-import { convert } from "./routes/convert";
-import { home } from "./routes/home";
-import { preview } from "./routes/preview";
+import { createApp } from "./app";
+import { closeBrowser } from "./lib/browser";
 
-const app = express();
-const upload = multer({ limits: { fileSize: 500 * 1024 } });
+const port = Number(process.env.PORT ?? 3000);
+if (!Number.isInteger(port) || port <= 0 || port > 65535) {
+  console.error(`PORT inválida: ${process.env.PORT}`);
+  process.exit(1);
+}
 
-const PORT = process.env.PORT || 3000;
-
-// Configuração para aceitar JSON e URL-encoded grandes
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
-
-// Rota da Interface Web
-app.get("/", home);
-
-// Rota de Preview
-app.post("/preview", preview);
-
-// Rota da API
-app.post("/convert", upload.single("file"), convert);
-
-app.listen(Number(PORT), "0.0.0.0", () => {
-  console.log(`Servidor Bun rodando na porta ${PORT}`);
+const app = createApp();
+const server = app.listen(port, "0.0.0.0", () => {
+  console.log(`MarkDocument rodando em http://localhost:${port}`);
 });
+
+let shuttingDown = false;
+
+async function shutdown(signal: string): Promise<void> {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`\n${signal} recebido, encerrando...`);
+
+  const forceExit = setTimeout(() => {
+    console.error("Encerramento forçado após 10s.");
+    process.exit(1);
+  }, 10_000);
+  forceExit.unref();
+
+  server.close(async () => {
+    await closeBrowser();
+    clearTimeout(forceExit);
+    process.exit(0);
+  });
+}
+
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT"));

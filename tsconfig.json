@@ -24,6 +24,10 @@
     // Some stricter flags (disabled by default)
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "noPropertyAccessFromIndexSignature": false
-  }
+    "noPropertyAccessFromIndexSignature": false,
+
+    // Tipos locais (plugins do markdown-it) e testes
+    "types": ["bun"]
+  },
+  "include": ["src/**/*.ts", "src/types/markdown-it-texmath.d.ts", "tests/**/*.ts"]
 }

@@ -1,11 +1,13 @@
 services:
   md-to-pdf:
     build: .
+    image: markdocument:latest
     container_name: md-to-pdf-service
     ports:
       - "3000:3000"
     environment:
       - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
-    volumes:
-      - ./src:/app/src
+      - NODE_ENV=production
+      - MAX_CONCURRENT_PDFS=2
+      - PDF_TIMEOUT_MS=30000
     restart: unless-stopped

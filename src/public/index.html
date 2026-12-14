@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarkDocument — Conversor Markdown → PDF</title>
+    <meta name="description" content="Converta seus documentos Markdown em PDF com estilo editorial">
+    <meta name="theme-color" content="#0d0d0d">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/app.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1>MarkDocument</h1>
+        <p class="subtitle">Conversor Markdown → PDF</p>
+      </header>
+
+      <main class="container">
+        <section class="panel" id="editorPanel" aria-labelledby="editorTitle">
+          <div class="panel-header">
+            <h2 class="panel-title" id="editorTitle">Editor</h2>
+            <span class="panel-badge" id="stats">0 palavras</span>
+          </div>
+          <div class="editor-wrapper">
+            <label class="sr-only" for="markdown">Conteúdo Markdown</label>
+            <textarea
+              id="markdown"
+              placeholder="# Seu documento aqui...
+
+## Exemplo de uso
+
+Escreva em **Markdown** e visualize o resultado em tempo real.
+
+- [x] Task completa
+- [ ] Task pendente
+
+```javascript
+console.log('Hello, World!');
+```"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              aria-describedby="editorHint"
+            ></textarea>
+            <p class="sr-only" id="editorHint">
+              Atalhos: Ctrl ou Cmd + Enter gera o PDF. Ctrl ou Cmd + S baixa o Markdown.
+            </p>
+          </div>
+          <div class="toolbar">
+            <label class="file-upload btn btn-secondary" for="fileInput">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span>Carregar arquivo</span>
+              <input type="file" id="fileInput" accept=".md,.markdown,.txt,text/markdown,text/plain">
+            </label>
+            <button type="button" class="btn btn-secondary" id="previewBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              Preview
+            </button>
+            <button type="button" class="btn btn-primary" id="submitBtn" title="Gerar PDF (Ctrl/Cmd + Enter)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10 9 9 9 8 9"/>
+              </svg>
+              <span>Gerar PDF</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="previewTitle">
+          <div class="panel-header">
+            <h2 class="panel-title" id="previewTitle">Preview</h2>
+            <span class="panel-badge">HTML</span>
+          </div>
+          <div class="preview-box" id="preview" role="region" aria-label="Preview do documento" aria-busy="false">
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+              <span>Digite ou carregue um arquivo Markdown<br>para ver o preview</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
