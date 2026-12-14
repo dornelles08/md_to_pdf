@@ -2,7 +2,7 @@ services:
   md-to-pdf:
     build: .
     image: markdocument:latest
-    container_name: md-to-pdf-service
+    container_name: md-to-pdf
     ports:
       - "3000:3000"
     environment:
