@@ -1,0 +1,44 @@
+name: Deploy no Homelab
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  COMPOSE_FILE: docker-compose.yml
+  SERVICE_NAME: md-to-pdf
+  HEALTH_URL: http://127.0.0.1:3000/health
+  HEALTH_TIMEOUT: 60
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux]
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Baixar/buildar imagens
+        run: docker compose -f ${{ env.COMPOSE_FILE }} pull || docker compose -f ${{ env.COMPOSE_FILE }} build
+
+      - name: Subir serviço (forçar recriação)
+        run: docker compose -f ${{ env.COMPOSE_FILE }} up -d --force-recreate ${{ env.SERVICE_NAME }}
+
+      - name: Aguardar o serviço ficar saudável
+        run: |
+          for i in $(seq 1 ${{ env.HEALTH_TIMEOUT }}); do
+            status=$(curl -s -o /dev/null -w "%{http_code}" "${{ env.HEALTH_URL }}" 2>/dev/null || true)
+            if [ "$status" = "200" ]; then
+              echo "✅ Serviço saudável em ${{ env.HEALTH_URL }}"
+              exit 0
+            fi
+            echo "⏳ Tentativa $i/${{ env.HEALTH_TIMEOUT }} - aguardando o serviço ficar disponível..."
+            sleep 1
+          done
+          echo "❌ Serviço não ficou saudável após ${{ env.HEALTH_TIMEOUT }}s"
+          docker compose -f ${{ env.COMPOSE_FILE }} logs --tail=50 ${{ env.SERVICE_NAME }}
+          exit 1
+
+      - name: Limpar imagens não utilizadas
+        if: always()
+        run: docker image prune -f
