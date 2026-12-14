@@ -12,3 +12,9 @@ services:
       - MAX_CONCURRENT_PDFS=2
       - PDF_TIMEOUT_MS=30000
     restart: unless-stopped
+    networks:
+      - homelab-network
+
+networks:
+  homelab-network:
+    external: true
