@@ -4,6 +4,7 @@
   const MAX_BYTES = 500 * 1024;
   const STORAGE_KEY = 'markdocument:draft';
   const numberFormat = new Intl.NumberFormat('pt-BR');
+  const BASE_PATH = window.BASE_PATH ?? '';
 
   const markdownInput = document.getElementById('markdown');
   const fileInput = document.getElementById('fileInput');
@@ -75,7 +76,7 @@
     const controller = previewController;
 
     try {
-      const response = await fetch('/preview', {
+      const response = await fetch(`${BASE_PATH}/preview`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ markdown: text }),
@@ -270,7 +271,7 @@
       const formData = new FormData();
       formData.append('markdown', text);
 
-      const response = await fetch('/convert', { method: 'POST', body: formData });
+      const response = await fetch(`${BASE_PATH}/convert`, { method: 'POST', body: formData });
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));

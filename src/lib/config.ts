@@ -1,35 +1,37 @@
-/// Configuração central do serviço. Valores podem ser sobrescritos por variáveis de ambiente.
+/// Configuração central do serviço. Valores validados por Zod em ./env.ts e reexportados aqui.
 
-function intFromEnv(name: string, fallback: number): number {
-  const raw = process.env[name];
-  if (!raw) return fallback;
-  const value = Number(raw);
-  return Number.isFinite(value) && value > 0 ? Math.floor(value) : fallback;
-}
+import { env } from "./env";
 
 /** Limite de tamanho do Markdown, em bytes UTF-8. */
-export const MAX_MARKDOWN_BYTES = intFromEnv("MAX_MARKDOWN_BYTES", 500 * 1024);
+export const MAX_MARKDOWN_BYTES = env.MAX_MARKDOWN_BYTES;
 
 /** Limite de corpo das requisições JSON/urlencoded (Markdown + envelope). */
-export const MAX_BODY_BYTES = intFromEnv("MAX_BODY_BYTES", 1024 * 1024);
+export const MAX_BODY_BYTES = env.MAX_BODY_BYTES;
 
 /** Tempo máximo para gerar um PDF. */
-export const PDF_TIMEOUT_MS = intFromEnv("PDF_TIMEOUT_MS", 30_000);
+export const PDF_TIMEOUT_MS = env.PDF_TIMEOUT_MS;
 
 /** Quantos PDFs podem ser gerados ao mesmo tempo. */
-export const MAX_CONCURRENT_PDFS = intFromEnv("MAX_CONCURRENT_PDFS", 2);
+export const MAX_CONCURRENT_PDFS = env.MAX_CONCURRENT_PDFS;
 
 /** Permite que imagens remotas (http/https) sejam carregadas no PDF. */
-export const ALLOW_REMOTE_IMAGES = process.env.ALLOW_REMOTE_IMAGES === "true";
+export const ALLOW_REMOTE_IMAGES = env.ALLOW_REMOTE_IMAGES;
 
 /** Desliga o rate limit (usado nos testes). */
-export const RATE_LIMIT_DISABLED = process.env.RATE_LIMIT_DISABLED === "true";
+export const RATE_LIMIT_DISABLED = env.RATE_LIMIT_DISABLED;
 
-export const RATE_LIMIT_CONVERT = intFromEnv("RATE_LIMIT_CONVERT", 30);
-export const RATE_LIMIT_PREVIEW = intFromEnv("RATE_LIMIT_PREVIEW", 600);
+export const RATE_LIMIT_CONVERT = env.RATE_LIMIT_CONVERT;
+export const RATE_LIMIT_PREVIEW = env.RATE_LIMIT_PREVIEW;
 export const RATE_LIMIT_WINDOW_MS = 60_000;
 
 /** Origens liberadas para CORS (separadas por vírgula). Vazio = CORS desligado. */
-export const CORS_ORIGIN = process.env.CORS_ORIGIN?.trim() ?? "";
+export const CORS_ORIGIN = env.CORS_ORIGIN;
 
-export const IS_PRODUCTION = process.env.NODE_ENV === "production";
+export const IS_PRODUCTION = env.NODE_ENV === "production";
+
+/** Prefixo de caminho quando o serviço é acessado via reverse proxy (ex: /md-to-pdf). */
+export const BASE_PATH = env.BASE_PATH;
+
+export const PORT = env.PORT;
+export const NODE_ENV = env.NODE_ENV;
+export const PUPPETEER_EXECUTABLE_PATH = env.PUPPETEER_EXECUTABLE_PATH;
