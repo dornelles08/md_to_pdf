@@ -34,8 +34,8 @@ jobs:
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
-      - name: Baixar/buildar imagens
-        run: docker compose -f ${{ env.COMPOSE_FILE }} pull || docker compose -f ${{ env.COMPOSE_FILE }} build
+      - name: Buildar imagem (forçar reconstrução sem cache)
+        run: docker compose -f ${{ env.COMPOSE_FILE }} build --no-cache
 
       - name: Subir serviço (forçar recriação)
         run: docker compose -f ${{ env.COMPOSE_FILE }} up -d --force-recreate ${{ env.SERVICE_NAME }}
