@@ -1,7 +1,7 @@
 import express, { type RequestHandler } from "express";
 import multer from "multer";
 import { join } from "node:path";
-import { MAX_BODY_BYTES, MAX_MARKDOWN_BYTES, RATE_LIMIT_CONVERT, RATE_LIMIT_PREVIEW, CORS_ORIGIN, IS_PRODUCTION } from "./lib/config";
+import { BASE_PATH, MAX_BODY_BYTES, MAX_MARKDOWN_BYTES, RATE_LIMIT_CONVERT, RATE_LIMIT_PREVIEW, CORS_ORIGIN, IS_PRODUCTION } from "./lib/config";
 import { HttpError, errorHandler, notFound } from "./lib/errors";
 import { rateLimit } from "./lib/rateLimit";
 import { convert } from "./routes/convert";
@@ -98,6 +98,26 @@ export function createApp() {
       },
     }),
   );
+
+  // Serve assets estáticos com o prefixo do reverse proxy (ex: /md-to-pdf/fonts/…)
+  // Isso permite que o nginx do homelab faça proxy_pass com ou sem remover o prefixo,
+  // sem afetar outros serviços rodando no mesmo container nginx.
+  if (BASE_PATH) {
+    app.use(
+      BASE_PATH,
+      express.static(PUBLIC_DIR, {
+        index: false,
+        etag: true,
+        setHeaders: (res, path) => {
+          if (path.endsWith(".woff2")) {
+            res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+          } else {
+            res.setHeader("Cache-Control", "no-cache");
+          }
+        },
+      }),
+    );
+  }
 
   app.get("/", home);
   app.get("/health", health);
