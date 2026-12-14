@@ -4,7 +4,7 @@
   const MAX_BYTES = 500 * 1024;
   const STORAGE_KEY = 'markdocument:draft';
   const numberFormat = new Intl.NumberFormat('pt-BR');
-  const BASE_PATH = window.BASE_PATH ?? '';
+  const BASE_PATH = document.documentElement.dataset.basePath ?? '';
 
   const markdownInput = document.getElementById('markdown');
   const fileInput = document.getElementById('fileInput');
